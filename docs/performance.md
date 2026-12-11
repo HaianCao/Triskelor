@@ -6,6 +6,10 @@ Ryzen AI 7 350 (8 cores, XDNA2 NPU), Radeon 860M, 32 GB LPDDR5X, Windows 11, on 
 
 ## Speed and memory by context length
 
+![Triskelor decode throughput](../assets/perf-decode.svg)
+
+![Triskelor server RAM footprint](../assets/perf-memory.svg)
+
 Server with `--mtp --max-ctx N`, each size in its own run, prompts of generated records, 256 tokens generated, rate measured after the first sixteenth.
 
 | max-ctx | prompt tokens | expert slots | prefill | decode | decode with MTP | private memory | peak working set |

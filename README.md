@@ -34,16 +34,13 @@ Triskelor is a C++ inference engine, written from scratch, for [Qwen4-35B-A3B](h
 
 ## Performance
 
-Measured on a Ryzen AI 7 350 (XDNA2 NPU, Radeon 860M, 32 GB LPDDR5X), Windows 11, plugged in, NPU in turbo mode. Details and method: [docs/performance.md](docs/performance.md).
+Measured on a Ryzen AI 7 350 (XDNA2 NPU, Radeon 860M, 32 GB LPDDR5X), Windows 11, plugged in, NPU in turbo mode. Full measurements and method: [docs/performance.md](docs/performance.md).
 
-| context | slots | decode | decode with MTP | server RAM |
-|---|---|---|---|---|
-| 32k | 7281 | 19.2 tok/s | 26.3 tok/s | 15.2 GB |
-| 64k | 7281 | 18.1 tok/s | 25.7 tok/s | 15.6 GB |
-| 128k | 7281 | 16.8 tok/s | 23.4 tok/s | 16.4 GB |
-| 256k | 6530 | 14.6 tok/s | 19.5 tok/s | 17.0 GB |
+![Triskelor decode throughput](assets/perf-decode.svg)
 
-Prefill runs at 200–250 tokens/s. The MTP column is greedy decoding of a text that repeats parts of its input; under sampling the gain is smaller (code +14–35%, prose within ±10%).
+![Triskelor server RAM footprint](assets/perf-memory.svg)
+
+Prefill runs at 200–254 tokens/s. The MTP bars are greedy decoding of a text that repeats parts of its input; under sampling the gain is smaller (code +14–35%, prose within ±10%).
 
 Quality against the bf16 checkpoint: perplexity +2.4% for the 4.5-bit weights, a further +0.16% for the int8 K/V cache.
 
@@ -125,14 +122,25 @@ tests            unit tests (C++) and end-to-end checks (Python)
 
 ## Built with
 
-- [Qwen4-35B-A3B](https://huggingface.co/Qwen/Qwen4-35B-A3B) — the model
-- [mlir-aie / IRON](https://github.com/Xilinx/mlir-aie) — NPU kernel toolchain
-- [Xilinx Runtime (XRT)](https://github.com/Xilinx/XRT) — NPU host API
-- [Direct3D 12](https://learn.microsoft.com/windows/win32/direct3d12/direct3d-12-graphics) and [DirectX Shader Compiler](https://github.com/microsoft/DirectXShaderCompiler) — iGPU compute
-- [AVX-512](https://www.intel.com/content/www/us/en/docs/intrinsics-guide/index.html) and [LLVM OpenMP](https://openmp.llvm.org/) — CPU kernels
-- [Windows Imaging Component](https://learn.microsoft.com/windows/win32/wic/-wic-lh) and [Media Foundation](https://learn.microsoft.com/windows/win32/medfound/microsoft-media-foundation-sdk) — image and video decoding
+<p>
+  <a href="https://huggingface.co/Qwen/Qwen4-35B-A3B"><img src="https://img.shields.io/badge/Qwen4--35B--A3B-model-ffcc4d?logo=huggingface&logoColor=black" alt="Qwen4-35B-A3B"></a>
+  <a href="https://github.com/Xilinx/mlir-aie"><img src="https://img.shields.io/badge/mlir--aie%20%2F%20IRON-NPU%20toolchain-ed1c24?logo=amd&logoColor=white" alt="mlir-aie / IRON"></a>
+  <a href="https://github.com/Xilinx/XRT"><img src="https://img.shields.io/badge/Xilinx%20Runtime-XRT%20host%20API-b91c1c?logo=amd&logoColor=white" alt="Xilinx Runtime (XRT)"></a>
+  <a href="https://learn.microsoft.com/windows/win32/direct3d12/direct3d-12-graphics"><img src="https://img.shields.io/badge/Direct3D%2012-iGPU%20compute-0078d4?logo=data:image/svg%2Bxml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0iI2ZmZiI+PHBhdGggZD0iTTAgMGgxMXYxMUgwem0xMyAwaDExdjExSDEzem0tMTMgMTNoMTF2MTFIMHptMTMgMGgxMXYxMUgxM3oiLz48L3N2Zz4=" alt="Direct3D 12"></a>
+  <a href="https://github.com/microsoft/DirectXShaderCompiler"><img src="https://img.shields.io/badge/DXC-Shader%20Model%206-0284c7?logo=data:image/svg%2Bxml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0iI2ZmZiI+PHBhdGggZD0iTTAgMGgxMXYxMUgwem0xMyAwaDExdjExSDEzem0tMTMgMTNoMTF2MTFIMHptMTMgMGgxMXYxMUgxM3oiLz48L3N2Zz4=" alt="DirectX Shader Compiler"></a>
+  <a href="https://www.intel.com/content/www/us/en/docs/intrinsics-guide/index.html"><img src="https://img.shields.io/badge/AVX--512-CPU%20kernels-0071c5?logo=intel&logoColor=white" alt="AVX-512"></a>
+  <a href="https://openmp.llvm.org/"><img src="https://img.shields.io/badge/LLVM%20OpenMP-threading-262d3a?logo=llvm&logoColor=white" alt="LLVM OpenMP"></a>
+  <a href="https://learn.microsoft.com/windows/win32/wic/-wic-lh"><img src="https://img.shields.io/badge/WIC-image%20decode-0369a1?logo=data:image/svg%2Bxml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0iI2ZmZiI+PHBhdGggZD0iTTAgMGgxMXYxMUgwem0xMyAwaDExdjExSDEzem0tMTMgMTNoMTF2MTFIMHptMTMgMGgxMXYxMUgxM3oiLz48L3N2Zz4=" alt="Windows Imaging Component"></a>
+  <a href="https://learn.microsoft.com/windows/win32/medfound/microsoft-media-foundation-sdk"><img src="https://img.shields.io/badge/Media%20Foundation-video%20decode-0369a1?logo=data:image/svg%2Bxml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0iI2ZmZiI+PHBhdGggZD0iTTAgMGgxMXYxMUgwem0xMyAwaDExdjExSDEzem0tMTMgMTNoMTF2MTFIMHptMTMgMGgxMXYxMUgxM3oiLz48L3N2Zz4=" alt="Media Foundation"></a>
+</p>
 
-Ideas it implements: [Gated DeltaNet](https://arxiv.org/abs/2412.06464), [Hyper-Connections](https://arxiv.org/abs/2409.19606), [speculative decoding](https://arxiv.org/abs/2211.17192).
+### Papers implemented
+
+<p>
+  <a href="https://arxiv.org/abs/2412.06464"><img src="https://img.shields.io/badge/Gated%20DeltaNet-arXiv%3A2412.06464-b31b1b?logo=arxiv&logoColor=white" alt="Gated DeltaNet"></a>
+  <a href="https://arxiv.org/abs/2409.19606"><img src="https://img.shields.io/badge/Hyper--Connections-arXiv%3A2409.19606-b31b1b?logo=arxiv&logoColor=white" alt="Hyper-Connections"></a>
+  <a href="https://arxiv.org/abs/2211.17192"><img src="https://img.shields.io/badge/Speculative%20Decoding-arXiv%3A2211.17192-b31b1b?logo=arxiv&logoColor=white" alt="Speculative Decoding"></a>
+</p>
 
 ## Limitations
 

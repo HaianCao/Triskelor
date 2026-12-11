@@ -12,6 +12,8 @@ About 3 billion parameters take part in each token. At 4.5 bits that is roughly 
 
 ## Who does what
 
+![Triskelor hardware execution swimlane](../assets/architecture-swimlane.svg)
+
 | work | decode (one token) | prefill (a prompt chunk) |
 |---|---|---|
 | routed experts | NPU (5 per layer) + CPU (3) | NPU, 8 experts × 64 tokens per call |

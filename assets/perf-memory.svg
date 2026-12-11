@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 344" width="760" height="344" role="img" aria-label="Triskelor server RAM footprint across 32k to 256k context">
+  <defs>
+    <linearGradient id="areaRam" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#6366f1" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#6366f1" stop-opacity="0.02"/>
+    </linearGradient>
+  </defs>
+
+  <style>
+    .title { font: 700 18px "Segoe UI", -apple-system, BlinkMacSystemFont, sans-serif; fill: #0f172a; }
+    .sub { font: 400 12.5px "Segoe UI", -apple-system, BlinkMacSystemFont, sans-serif; fill: #475569; }
+    .axis { font: 500 12px "Segoe UI", -apple-system, BlinkMacSystemFont, sans-serif; fill: #64748b; }
+    .xLabel { font: 700 13px "Segoe UI", -apple-system, BlinkMacSystemFont, sans-serif; fill: #1e293b; }
+    .valRam { font: 700 13px "Segoe UI", -apple-system, BlinkMacSystemFont, sans-serif; fill: #4338ca; }
+    .valWs { font: 600 12px "Segoe UI", -apple-system, BlinkMacSystemFont, sans-serif; fill: #0369a1; }
+    .legend { font: 600 12.5px "Segoe UI", -apple-system, BlinkMacSystemFont, sans-serif; fill: #334155; }
+    .foot { font: 400 11px "Segoe UI", -apple-system, BlinkMacSystemFont, sans-serif; fill: #64748b; }
+  </style>
+
+  <rect width="760" height="344" rx="12" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <text x="28" y="34" class="title">Server RAM Footprint — 32k to 256k Context (GB)</text>
+  <text x="28" y="54" class="sub">Starts at 14.05 GB · grows ~12.9 KB per active token · fits inside 32 GB laptop RAM</text>
+
+  <!-- Legend -->
+  <line x1="472" y1="79" x2="494" y2="79" stroke="#4f46e5" stroke-width="3"/>
+  <text x="502" y="83" class="legend">Private RAM</text>
+  <line x1="598" y1="79" x2="620" y2="79" stroke="#0284c7" stroke-width="2.2" stroke-dasharray="5 3"/>
+  <text x="628" y="83" class="legend">Peak working set</text>
+
+  <!-- Grid (0..24 GB, y=274..100, 7.25px/GB) -->
+  <g stroke="#e2e8f0" stroke-width="1">
+    <line x1="64" y1="274" x2="726" y2="274" stroke="#cbd5e1"/>
+    <line x1="64" y1="216" x2="726" y2="216" stroke-dasharray="3 3"/>
+    <line x1="64" y1="158" x2="726" y2="158" stroke-dasharray="3 3"/>
+    <line x1="64" y1="100" x2="726" y2="100" stroke-dasharray="3 3"/>
+  </g>
+  <text x="54" y="278" text-anchor="end" class="axis">0</text>
+  <text x="54" y="220" text-anchor="end" class="axis">8</text>
+  <text x="54" y="162" text-anchor="end" class="axis">16</text>
+  <text x="54" y="104" text-anchor="end" class="axis">24</text>
+
+  <!-- Area under Private RAM -->
+  <polygon points="152,274 152,164.2 314,161.0 476,155.0 638,150.7 638,274" fill="url(#areaRam)"/>
+
+  <!-- Peak Working Set line -->
+  <polyline points="152,159.7 314,154.7 476,148.9 638,144.2" fill="none" stroke="#0284c7" stroke-width="2.4" stroke-dasharray="6 4"/>
+  <circle cx="152" cy="159.7" r="4.5" fill="#0284c7"/>
+  <circle cx="314" cy="154.7" r="4.5" fill="#0284c7"/>
+  <circle cx="476" cy="148.9" r="4.5" fill="#0284c7"/>
+  <circle cx="638" cy="144.2" r="4.5" fill="#0284c7"/>
+
+  <!-- Private RAM line -->
+  <polyline points="152,164.2 314,161.0 476,155.0 638,150.7" fill="none" stroke="#4f46e5" stroke-width="3.2"/>
+  <circle cx="152" cy="164.2" r="5.5" fill="#4f46e5" stroke="#ffffff" stroke-width="2"/>
+  <circle cx="314" cy="161.0" r="5.5" fill="#4f46e5" stroke="#ffffff" stroke-width="2"/>
+  <circle cx="476" cy="155.0" r="5.5" fill="#4f46e5" stroke="#ffffff" stroke-width="2"/>
+  <circle cx="638" cy="150.7" r="5.5" fill="#4f46e5" stroke="#ffffff" stroke-width="2"/>
+
+  <!-- Value Labels -->
+  <text x="152" y="145" text-anchor="middle" class="valWs">15.8 GB</text>
+  <text x="314" y="140" text-anchor="middle" class="valWs">16.5 GB</text>
+  <text x="476" y="134" text-anchor="middle" class="valWs">17.3 GB</text>
+  <text x="638" y="129" text-anchor="middle" class="valWs">17.9 GB</text>
+
+  <text x="152" y="186" text-anchor="middle" class="valRam">15.2 GB</text>
+  <text x="314" y="183" text-anchor="middle" class="valRam">15.6 GB</text>
+  <text x="476" y="177" text-anchor="middle" class="valRam">16.4 GB</text>
+  <text x="638" y="173" text-anchor="middle" class="valRam">17.0 GB</text>
+
+  <!-- X-axis -->
+  <text x="152" y="298" text-anchor="middle" class="xLabel">32k</text>
+  <text x="314" y="298" text-anchor="middle" class="xLabel">64k</text>
+  <text x="476" y="298" text-anchor="middle" class="xLabel">128k</text>
+  <text x="638" y="298" text-anchor="middle" class="xLabel">256k</text>
+
+  <text x="28" y="330" class="foot">Quality vs bf16 checkpoint: +2.4% perplexity (4.5-bit weights + 4-bit n-gram), +0.16% further for int8 K/V cache.</text>
+</svg>

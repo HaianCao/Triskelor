@@ -1,0 +1,113 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 572" width="680" height="572" role="img" aria-label="Triskelor .myllm storage breakdown and q4nx group-64 block format">
+  <defs>
+    <linearGradient id="cExp" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#a21caf"/>
+      <stop offset="100%" stop-color="#db2777"/>
+    </linearGradient>
+    <linearGradient id="cNg" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#b45309"/>
+      <stop offset="100%" stop-color="#d97706"/>
+    </linearGradient>
+    <linearGradient id="cCore" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#0891b2"/>
+      <stop offset="100%" stop-color="#2563eb"/>
+    </linearGradient>
+    <linearGradient id="cEmb" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#6366f1"/>
+      <stop offset="100%" stop-color="#7c3aed"/>
+    </linearGradient>
+    <linearGradient id="cVis" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#059669"/>
+      <stop offset="100%" stop-color="#10b981"/>
+    </linearGradient>
+    <linearGradient id="cMtp" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#475569"/>
+      <stop offset="100%" stop-color="#64748b"/>
+    </linearGradient>
+  </defs>
+
+  <style>
+    .title { font: 700 18px "Segoe UI", -apple-system, BlinkMacSystemFont, sans-serif; fill: #0f172a; }
+    .sub { font: 400 12.5px "Segoe UI", -apple-system, BlinkMacSystemFont, sans-serif; fill: #475569; }
+    .sec { font: 700 14px "Segoe UI", -apple-system, BlinkMacSystemFont, sans-serif; fill: #0f172a; }
+    .fname { font: 700 12.5px Consolas, "Cascadia Mono", monospace; fill: #0f172a; }
+    .fval { font: 700 12.5px "Segoe UI", -apple-system, BlinkMacSystemFont, sans-serif; fill: #0f172a; }
+    .fdesc { font: 400 11.5px "Segoe UI", -apple-system, BlinkMacSystemFont, sans-serif; fill: #64748b; }
+    .blkTitle { font: 700 13px "Segoe UI", -apple-system, BlinkMacSystemFont, sans-serif; fill: #ffffff; }
+    .blkSub { font: 400 11.5px "Segoe UI", -apple-system, BlinkMacSystemFont, sans-serif; fill: #f1f5f9; }
+    .offset { font: 600 11.5px Consolas, "Cascadia Mono", monospace; fill: #475569; }
+    .mono { font: 700 12.5px Consolas, "Cascadia Mono", monospace; fill: #0369a1; }
+  </style>
+
+  <rect width="680" height="572" rx="12" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <text x="24" y="34" class="title">.myllm Storage Breakdown (32.5 GB) &amp; q4nx Block Format</text>
+  <text x="24" y="54" class="sub">All sections are 4 KiB page-aligned for direct unbuffered NVMe streaming and mmap.</text>
+
+  <!-- SECTION 1: Vertical Bar List (6 rows, bar track x=154..474, max=320px for 18.1 GB) -->
+  <rect x="20" y="72" width="640" height="238" rx="10" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.2"/>
+  <text x="36" y="98" class="sec">1. Disk Footprint — qwen4-35b-a3b/ (32.5 GB)</text>
+
+  <!-- Row 1: experts.bin (18.1 GB -> 320px) -->
+  <text x="36" y="128" class="fname">experts.bin</text>
+  <rect x="156" y="114" width="310" height="20" rx="4" fill="url(#cExp)"/>
+  <text x="478" y="128" class="fval">18.1 GB</text>
+  <text x="536" y="128" class="fdesc">55.7% · q4nx g64</text>
+
+  <!-- Row 2: ngram.nl4.bin (10.6 GB -> 182px) -->
+  <text x="36" y="160" class="fname">ngram.nl4.bin</text>
+  <rect x="156" y="146" width="182" height="20" rx="4" fill="url(#cNg)"/>
+  <text x="350" y="160" class="fval">10.6 GB</text>
+  <text x="408" y="160" class="fdesc">32.6% · 4-bit codebook</text>
+
+  <!-- Row 3: core.g64.bin (1.4 GB -> 24px) -->
+  <text x="36" y="192" class="fname">core.g64.bin</text>
+  <rect x="156" y="178" width="24" height="20" rx="4" fill="url(#cCore)"/>
+  <text x="192" y="192" class="fval">1.4 GB</text>
+  <text x="242" y="192" class="fdesc">4.3% · dense q4nx + bf16 gates</text>
+
+  <!-- Row 4: embed.bin (1.0 GB -> 17px) -->
+  <text x="36" y="224" class="fname">embed.bin</text>
+  <rect x="156" y="210" width="17" height="20" rx="4" fill="url(#cEmb)"/>
+  <text x="185" y="224" class="fval">1.0 GB</text>
+  <text x="235" y="224" class="fdesc">3.1% · bf16 token embeddings</text>
+
+  <!-- Row 5: vision.bin (0.9 GB -> 15px) -->
+  <text x="36" y="256" class="fname">vision.bin</text>
+  <rect x="156" y="242" width="15" height="20" rx="4" fill="url(#cVis)"/>
+  <text x="183" y="256" class="fval">0.9 GB</text>
+  <text x="233" y="256" class="fdesc">2.8% · bf16 vision encoder</text>
+
+  <!-- Row 6: mtp*.bin (0.5 GB -> 9px) -->
+  <text x="36" y="288" class="fname">mtp*.bin + meta</text>
+  <rect x="156" y="274" width="9" height="20" rx="3" fill="url(#cMtp)"/>
+  <text x="177" y="288" class="fval">0.5 GB</text>
+  <text x="227" y="288" class="fdesc">1.5% · MTP head + tokenizer</text>
+
+  <!-- SECTION 2: Vertical Memory Stack for q4nx Group-64 Block -->
+  <rect x="20" y="324" width="640" height="228" rx="10" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.2"/>
+  <text x="36" y="350" class="sec">2. q4nx Group-64 Block — 32 rows × 256 cols = 4,608 B (~4.5 bit/weight)</text>
+
+  <!-- Stack Row 1: scales -->
+  <text x="36" y="384" class="offset">0 .. 255 B</text>
+  <rect x="148" y="364" width="494" height="32" rx="6" fill="url(#cCore)"/>
+  <text x="164" y="384" class="blkTitle">bf16 scales [4][32]</text>
+  <text x="628" y="384" text-anchor="end" class="blkSub">256 bytes</text>
+
+  <!-- Stack Row 2: mins -->
+  <text x="36" y="424" class="offset">256 .. 511 B</text>
+  <rect x="148" y="404" width="494" height="32" rx="6" fill="url(#cEmb)"/>
+  <text x="164" y="424" class="blkTitle">bf16 mins [4][32]</text>
+  <text x="628" y="424" text-anchor="end" class="blkSub">256 bytes</text>
+
+  <!-- Stack Row 3: packed codes -->
+  <text x="36" y="476" class="offset">512 .. 4,607 B</text>
+  <rect x="148" y="444" width="494" height="54" rx="6" fill="url(#cExp)"/>
+  <text x="164" y="467" class="blkTitle">Packed 4-bit Unsigned Quantization Codes</text>
+  <text x="164" y="485" class="blkSub">8,192 weights · 4 groups × 64 inputs × 32 rows · imatrix calibrated</text>
+  <text x="628" y="467" text-anchor="end" class="blkSub">4,096 bytes</text>
+
+  <!-- Formula & note -->
+  <text x="36" y="520" class="mono">w = min[g, r] + scale[g, r] × code</text>
+  <text x="36" y="538" class="fdesc">Group-32 variant: 5,120 B/block (1,024 B scales &amp; mins [8][32] + 4,096 B codes = 5.0 bit/weight).</text>
+</svg>
