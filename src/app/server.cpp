@@ -694,6 +694,64 @@ void Server::complete(Job& j, bool& streaming) {
   } else if (restored) gen_.restore();
   else if (!reuse) m_.reset(), gen_.forget();
 
+  // ---- open the reply writer before vision/prefill so streaming clients receive live stage comments
+  // and 15 s SSE keep-alive pings (prevents 100 s proxy/Cloudflare idle timeouts on long media/prefill)
+  SOCKET sock = j.s;
+  std::mutex send_mu;
+  auto send_safe = [sock, &send_mu](const std::string& d) {
+    std::lock_guard<std::mutex> lk(send_mu);
+    return send_all(sock, d);
+  };
+  WriterEnv we;
+  we.stream = stream, we.usage_chunk = usage_chunk;
+  we.model = o_.model_name, we.fingerprint = fingerprint_;
+  we.request = &j.body;
+  we.stream_head = "HTTP/1.1 200 OK\r\nContent-Type: text/event-stream\r\nCache-Control: no-cache\r\n" + cors_headers() +
+                   "Connection: close\r\n\r\n";
+  we.send = send_safe;
+  we.respond = [sock](int status, const std::string& body) { respond(sock, status, body); };
+  we.rng = &ids_rng_;
+  writer_ = make_writer(j.api, std::move(we));
+  ReplyWriter& w = *writer_;
+  const std::string id = w.id();
+  {
+    ReplyStart rs;
+    rs.prompt_tokens = P, rs.cached_tokens = reuse, rs.temperature = s.temp, rs.top_p = s.top_p, rs.effort = effort;
+    w.begin(rs);
+    streaming = stream;
+  }
+
+  struct KeepAlive {
+    std::mutex mu;
+    std::condition_variable cv;
+    bool stopped = false;
+    std::thread th;
+    void start(std::function<bool(const std::string&)> send) {
+      th = std::thread([this, send = std::move(send)] {
+        std::unique_lock<std::mutex> lk(mu);
+        while (!cv.wait_for(lk, std::chrono::seconds(15), [this] { return stopped; })) {
+          lk.unlock();
+          if (!send(": ping\n\n")) {
+            lk.lock();
+            break;
+          }
+          lk.lock();
+        }
+      });
+    }
+    void stop() {
+      {
+        std::lock_guard<std::mutex> lk(mu);
+        if (stopped) return;
+        stopped = true;
+      }
+      cv.notify_all();
+      if (th.joinable()) th.join();
+    }
+    ~KeepAlive() { stop(); }
+  } keepalive;
+  if (stream) keepalive.start(send_safe);
+
   // encode the media whose pads are still to be fed, queue their rows
   int encoded = 0;
   double t_enc = 0;
@@ -701,6 +759,7 @@ void Server::complete(Job& j, bool& streaming) {
   for (const Run& r : pr.runs) {
     if (r.start < reuse || !emb[size_t(r.media)].empty()) continue;
     Media& md = media[size_t(r.media)];
+    if (stream) send_safe(md.video ? ": status encoding_video\n\n" : ": status encoding_image\n\n");
     const auto t0 = clk::now();
     if (!md.img) md.img = std::make_unique<VisionImage>(preprocess(md, max_px, min_px, vmax_px, fps));
     if (!vis_) vis_ = std::make_unique<VisionEncoder>(o_.chat.myllm);
@@ -720,27 +779,7 @@ void Server::complete(Job& j, bool& streaming) {
   }
   media.clear();
   emb.clear();
-
-  // ---- the reply
-  WriterEnv we;
-  we.stream = stream, we.usage_chunk = usage_chunk;
-  we.model = o_.model_name, we.fingerprint = fingerprint_;
-  we.request = &j.body;
-  we.stream_head = "HTTP/1.1 200 OK\r\nContent-Type: text/event-stream\r\nCache-Control: no-cache\r\n" + cors_headers() +
-                   "Connection: close\r\n\r\n";
-  SOCKET sock = j.s;
-  we.send = [sock](const std::string& d) { return send_all(sock, d); };
-  we.respond = [sock](int status, const std::string& body) { respond(sock, status, body); };
-  we.rng = &ids_rng_;
-  writer_ = make_writer(j.api, std::move(we));
-  ReplyWriter& w = *writer_;
-  const std::string id = w.id();
-  {
-    ReplyStart rs;
-    rs.prompt_tokens = P, rs.cached_tokens = reuse, rs.temperature = s.temp, rs.top_p = s.top_p, rs.effort = effort;
-    w.begin(rs);
-    streaming = stream;
-  }
+  if (stream && P > reuse) send_safe(": status prefill 0/" + std::to_string(P - reuse) + "\n\n");
 
   // the reply's parts as parse_assistant_response_ids splits them: reasoning up to </think>, content
   // up to the first <tool_call>, then the calls (text between them is dropped)
@@ -803,6 +842,7 @@ void Server::complete(Job& j, bool& streaming) {
     calls.push_back(std::move(c));
   };
   auto on_token = [&](int t) {
+    keepalive.stop();
     const std::string bytes = tok_.decode_bytes(t);
     if (phase == Think) ++reasoning_tokens;  // up to and with </think>
     switch (phase) {
@@ -853,10 +893,12 @@ void Server::complete(Job& j, bool& streaming) {
   const auto t_gen = clk::now();
   std::vector<int> in(pr.ids.begin() + reuse, pr.ids.end());
   const GenStats st = gen_.run(in, restored, s, rng, limit, on_token, cancel, [&](int done, int total) {
+    if (stream) send_safe(": status prefill " + std::to_string(done) + "/" + std::to_string(total) + "\n\n");
     std::printf("\r[prompt %d/%d tokens, %.0f s]", done, total, secs(t_gen));
     if (done == total) std::printf("\n");
     std::fflush(stdout);
   });
+  keepalive.stop();
   out_reasoning(take(rpend, true));
   if (phase == Content) {
     content += take(cpend, true);
