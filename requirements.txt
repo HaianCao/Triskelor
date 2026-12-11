@@ -1,0 +1,10 @@
+# Core environment for model download (hf CLI), weight export/quantization,
+# NumPy reference model, golden generators, and end-to-end server checks.
+# Verified versions: numpy==2.5.5, huggingface_hub==2.6.0, hf-xet==1.8.0,
+# safetensors==0.8.0, tokenizers==0.23.3, regex==2026.12.6
+numpy>=2.0,<3
+huggingface_hub[hf_xet]>=1.4,<3
+safetensors>=0.4,<1
+tokenizers>=0.20,<1
+regex>=2024.0
+Pillow>=10.0
