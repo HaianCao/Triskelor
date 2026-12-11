@@ -18,6 +18,7 @@ enum class Mode {
 
 struct AppOptions {
   Mode mode = Mode::Generate;
+  bool exit_ok = false;  // --help or --version handled
   std::string model_dir;  // a .myllm export
 
   Qwen4Options model;
@@ -49,8 +50,9 @@ std::vector<int> parse_list(const std::string& s);
 std::vector<int> read_ids(const std::string& path);
 
 void print_usage(const char* exe);
+void print_version();
 
-// False (after printing why) on a bad command line.
+// False (after printing why) on a bad command line; sets exit_ok on --help/--version.
 bool parse_options(int argc, char** argv, AppOptions& o);
 
 }  // namespace xe

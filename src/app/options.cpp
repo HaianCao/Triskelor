@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <cstdio>
 #include <cstdlib>
+#include <cstring>
 #include <filesystem>
 #include <fstream>
 #include <iterator>
@@ -21,6 +22,18 @@ std::vector<int> parse_list(const std::string& s) {
 std::vector<int> read_ids(const std::string& path) {
   std::ifstream f(path, std::ios::binary);
   return parse_list(std::string(std::istreambuf_iterator<char>(f), {}));
+}
+
+void print_version() {
+#ifndef TRISKELOR_VERSION
+#define TRISKELOR_VERSION "1.0.0"
+#endif
+#ifdef XE_HAVE_NPU
+  constexpr const char* kBackends = "AVX-512, D3D12, XRT/NPU";
+#else
+  constexpr const char* kBackends = "AVX-512, D3D12";
+#endif
+  std::printf("triskelor %s (%s)\n", TRISKELOR_VERSION, kBackends);
 }
 
 void print_usage(const char* exe) {
@@ -70,11 +83,27 @@ void print_usage(const char* exe) {
       "\n"
       "evaluation\n"
       "  --dump DIR, --layers all|none|LIST     write traced tensors (--ids)\n"
-      "  --out DIR, --every N, --hidden         outputs of --ppl\n",
+      "  --out DIR, --every N, --hidden         outputs of --ppl\n"
+      "\n"
+      "info\n"
+      "  -h, --help             show this help message and exit\n"
+      "  -v, --version          show version and enabled backends\n",
       exe);
 }
 
 bool parse_options(int argc, char** argv, AppOptions& o) {
+  for (int i = 1; i < argc; ++i) {
+    if (std::strcmp(argv[i], "-h") == 0 || std::strcmp(argv[i], "--help") == 0) {
+      print_usage(argv[0]);
+      o.exit_ok = true;
+      return false;
+    }
+    if (std::strcmp(argv[i], "-v") == 0 || std::strcmp(argv[i], "--version") == 0) {
+      print_version();
+      o.exit_ok = true;
+      return false;
+    }
+  }
   if (argc < 3) {
     print_usage(argv[0]);
     return false;

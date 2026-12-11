@@ -42,7 +42,7 @@ int main(int argc, char** argv) {
   // of the chip to the iGPU and the busy cores. Must be set before the runtime starts.
   if (!std::getenv("KMP_BLOCKTIME")) _putenv_s("KMP_BLOCKTIME", "1");
   xe::AppOptions o;
-  if (!xe::parse_options(argc, argv, o)) return 2;
+  if (!xe::parse_options(argc, argv, o)) return o.exit_ok ? 0 : 2;
   try {
     const int rc = run(o);
     print_peak_memory();
