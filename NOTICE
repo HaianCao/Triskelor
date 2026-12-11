@@ -1,0 +1,14 @@
+Triskelor
+Copyright 2026 HaianCao
+
+This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+Third-party components and models it builds on:
+
+- Qwen4-35B-A3B model weights and model definition, by Alibaba Cloud (Apache-2.0).
+  The converted weights are distributed separately under the same license.
+- mlir-aie, by AMD / Xilinx and contributors (Apache-2.0 WITH LLVM-exception):
+  used to build the NPU designs in src/kernels_npu.
+- Xilinx Runtime (XRT) (Apache-2.0): host interface to the NPU.
+- LLVM OpenMP runtime (Apache-2.0 WITH LLVM-exception).
+- DirectX Shader Compiler (University of Illinois / NCSA): compiles the iGPU shaders.

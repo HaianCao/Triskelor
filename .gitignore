@@ -1,0 +1,15 @@
+# build outputs
+/build/
+*.prj/
+
+# compiled NPU designs and model files (published on Hugging Face)
+/kernels/
+/models/
+*.xclbin
+*.gguf
+
+# local data
+/_data/
+__pycache__/
+*.pyc
+/mlir-aie/
