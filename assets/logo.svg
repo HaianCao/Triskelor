@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" width="240" height="240" role="img" aria-label="Triskelor logo">
+  <defs>
+    <linearGradient id="cpu" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#22d3ee"/><stop offset="1" stop-color="#2563eb"/></linearGradient>
+    <linearGradient id="igpu" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#818cf8"/><stop offset="1" stop-color="#7c3aed"/></linearGradient>
+    <linearGradient id="npu" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#c026d3"/><stop offset="1" stop-color="#f472b6"/></linearGradient>
+  </defs>
+  <!-- three arms of a triskele: CPU, iGPU, NPU turning around one model -->
+  <g fill="none" stroke-width="22" stroke-linecap="round">
+    <path d="M120 120 C 120 82, 142 48, 180 46 C 206 45, 220 66, 214 86" stroke="url(#cpu)"/>
+    <path d="M120 120 C 120 82, 142 48, 180 46 C 206 45, 220 66, 214 86" stroke="url(#igpu)" transform="rotate(120 120 120)"/>
+    <path d="M120 120 C 120 82, 142 48, 180 46 C 206 45, 220 66, 214 86" stroke="url(#npu)" transform="rotate(240 120 120)"/>
+  </g>
+  <circle cx="214" cy="86" r="15" fill="#2563eb"/>
+  <circle cx="214" cy="86" r="15" fill="#7c3aed" transform="rotate(120 120 120)"/>
+  <circle cx="214" cy="86" r="15" fill="#db2777" transform="rotate(240 120 120)"/>
+  <circle cx="120" cy="120" r="19" fill="#ffffff" stroke="#4f46e5" stroke-width="8"/>
+</svg>
