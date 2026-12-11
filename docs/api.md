@@ -25,7 +25,7 @@ By default the server listens on `http://127.0.0.1:8000`. One request executes a
 
 | Method | Path | Compatibility | Purpose |
 |---|---|---|---|
-| `GET` | `/` | Built-in UI | Minimal text-only browser chat page (uses `cache_prompt`) |
+| `GET` | `/` | Built-in UI | Browser chat page (text, images/video, thinking ticker, `cache_prompt`) |
 | `GET` | `/health` | General | Liveness check (`{"status": "ok"}`) |
 | `GET` | `/v1/models` | OpenAI / Anthropic | Active model metadata and `max_model_len` |
 | `POST` | `/v1/chat/completions` | OpenAI | Chat completions (text, images, video, tools, streaming) |
