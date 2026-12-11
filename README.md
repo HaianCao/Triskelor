@@ -11,13 +11,13 @@
 <p align="center">One model. Three processors. About 15 GB of RAM.</p>
 
 <p align="center">
-  <a href="docs/architecture.md"><img src="https://img.shields.io/badge/docs-online-31708e" alt="docs"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-5b4bd6" alt="license"></a>
-  <img src="https://img.shields.io/badge/C%2B%2B-20-00599c?logo=cplusplus&logoColor=white" alt="C++20">
-  <img src="https://img.shields.io/badge/platform-Windows%2011-0078d4" alt="platform">
-  <img src="https://img.shields.io/badge/NPU-AMD%20XDNA2-ed1c24?logo=amd&logoColor=white" alt="NPU">
+  <a href="docs/architecture.md"><img src="https://img.shields.io/badge/docs-online-31708e?logo=readthedocs&logoColor=white" alt="docs"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-5b4bd6?logo=apache&logoColor=white" alt="license"></a>
+  <a href="docs/building.md"><img src="https://img.shields.io/badge/C%2B%2B-20-00599c?logo=cplusplus&logoColor=white" alt="C++20"></a>
+  <a href="docs/building.md#engine"><img src="https://img.shields.io/badge/platform-Windows%2011-0078d4?logo=data:image/svg%2Bxml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0iI2ZmZiI+PHBhdGggZD0iTTAgMGgxMXYxMUgwem0xMyAwaDExdjExSDEzem0tMTMgMTNoMTF2MTFIMHptMTMgMGgxMXYxMUgxM3oiLz48L3N2Zz4=" alt="platform"></a>
+  <a href="https://ryzenai.docs.amd.com/"><img src="https://img.shields.io/badge/NPU-AMD%20XDNA2-ed1c24?logo=amd&logoColor=white" alt="NPU"></a>
   <a href="https://huggingface.co/HaianCao/Triskelor-Qwen4-35B-A3B"><img src="https://img.shields.io/badge/weights-Hugging%20Face-ffcc4d?logo=huggingface&logoColor=black" alt="weights"></a>
-  <img src="https://img.shields.io/badge/release-v1.0.0-e8743b" alt="release">
+  <a href="https://github.com/HaianCao/Triskelor/releases"><img src="https://img.shields.io/badge/release-v1.0.0-e8743b?logo=github&logoColor=white" alt="release"></a>
 </p>
 
 Triskelor is a C++ inference engine, written from scratch, for [Qwen4-35B-A3B](https://huggingface.co/Qwen/Qwen4-35B-A3B) on an AMD Ryzen AI laptop. No llama.cpp, no PyTorch, no ONNX Runtime: its own kernels for AVX-512, [Direct3D 12 compute](https://learn.microsoft.com/windows/win32/direct3d12/direct3d-12-graphics) and the [XDNA2 NPU](https://github.com/Xilinx/mlir-aie), its own model format, tokenizer, chat template and HTTP server.
@@ -55,31 +55,40 @@ Quality against the bf16 checkpoint: perplexity +2.4% for the 4.5-bit weights, a
 | Memory | 32 GB |
 | Disk | about 33 GB for the model, on an NVMe SSD |
 | OS | Windows 11 with the [AMD NPU driver](https://ryzenai.docs.amd.com/) |
-| Build | [Visual Studio 2022 Build Tools](https://visualstudio.microsoft.com/downloads/), Windows SDK 10.0.26100, [XRT SDK](https://github.com/Xilinx/XRT) at `C:\Xilinx\XRT` |
+| Build | [Visual Studio 2022 or 2026 Build Tools](https://visualstudio.microsoft.com/downloads/) (Desktop C++, LLVM OpenMP, Windows SDK), Python ≥ 3.10, [XRT Windows SDK 2.21.75](https://github.com/Xilinx/XRT/releases/tag/2.21.75) (auto-installed into `third_party\XRT` by `scripts\setup.ps1`, or reused from `C:\Xilinx\XRT`) |
 
 ## Quick start
 
-1. **Build**
+1. **One-command setup, build and model download**
 
 ```powershell
 git clone https://github.com/HaianCao/Triskelor.git
 cd Triskelor
-.\scripts\build.cmd
+.\scripts\setup.ps1 -Build -DownloadModel
 ```
 
-2. **Download the model and the compiled NPU designs** from [Hugging Face](https://huggingface.co/HaianCao/Triskelor-Qwen4-35B-A3B)
+This checks the AMD NPU driver and Visual Studio toolchain, downloads XRT Windows SDK 2.21.75 (SHA-256 verified) into `third_party\XRT` if not already at `C:\Xilinx\XRT`, creates `.venv` from [requirements.txt](requirements.txt), builds `build\triskelor.exe`, and downloads the weights and compiled NPU designs from [Hugging Face](https://huggingface.co/HaianCao/Triskelor-Qwen4-35B-A3B) into `models\triskelor`.
+
+<details>
+<summary>Or run each step manually</summary>
 
 ```powershell
-hf download HaianCao/Triskelor-Qwen4-35B-A3B --local-dir models\triskelor
+git clone https://github.com/HaianCao/Triskelor.git
+cd Triskelor
+.\scripts\setup.ps1
+.\scripts\build.cmd --target triskelor
+.\.venv\Scripts\hf download HaianCao/Triskelor-Qwen4-35B-A3B --local-dir models\triskelor
 ```
 
-3. **Chat**
+</details>
+
+2. **Chat**
 
 ```powershell
 .\build\triskelor.exe models\triskelor\qwen4-35b-a3b --chat --npu models\triskelor\npu --mtp
 ```
 
-4. **Or serve an API**
+3. **Or serve an API**
 
 ```powershell
 .\build\triskelor.exe models\triskelor\qwen4-35b-a3b --serve --npu models\triskelor\npu --mtp --max-ctx 131072

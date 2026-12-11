@@ -2,7 +2,25 @@
 
 ## Engine
 
-Requirements: Visual Studio 2022 or its Build Tools (CMake and Ninja included), Windows SDK 10.0.26100 (for `dxc.exe`), and the XRT SDK at `C:\Xilinx\XRT`. Only Release builds work: the XRT DLL shipped with the driver needs the release C++ runtime.
+Requirements: Visual Studio 2022 or 2026 (or Build Tools, with Desktop development with C++, C++ CMake tools, LLVM/OpenMP runtime, and Windows 10/11 SDK for `dxc.exe`), Python ≥ 3.10, and [XRT Windows SDK 2.21.75](https://github.com/Xilinx/XRT/releases/tag/2.21.75). Only Release builds work: the XRT DLL shipped with the driver needs the release C++ runtime.
+
+Run the setup script once to verify tools, download XRT SDK into `third_party\XRT` (reusing `C:\Xilinx\XRT` if already installed), create `.venv` from `requirements.txt`, and build:
+
+```powershell
+.\scripts\setup.ps1 -Build
+```
+
+Useful `setup.ps1` flags:
+
+| flag | effect |
+|---|---|
+| `-Build` | build `triskelor.exe` (or all targets when combined with `-Dev`) |
+| `-DownloadModel` | download `HaianCao/Triskelor-Qwen4-35B-A3B` into `-ModelDir` (default `models\triskelor`) |
+| `-Dev` | install `requirements-dev.txt` (adds PyTorch, Transformers, PyAV, pytest) |
+| `-NpuToolchain` | clone and configure pinned `mlir-aie` (requires CPython 3.13) |
+| `-XrtRoot <path>` | use or install XRT SDK at a custom path |
+
+Or invoke the build script directly after setup:
 
 ```powershell
 .\scripts\build.cmd
@@ -14,17 +32,20 @@ The program is `build\triskelor.exe`. Extra arguments are passed to `cmake --bui
 .\scripts\build.cmd --target triskelor
 ```
 
-Without XRT the build succeeds and `--npu` is unavailable. CMake options: `-DXE_OPENMP_LLVM=OFF` (MSVC OpenMP), `-DTRISKELOR_TESTS=OFF`, `-DXRT_ROOT=...`.
+`CMakeLists.txt` checks `XRT_ROOT`, `C:\Xilinx\XRT`, and `third_party\XRT` automatically. Without XRT the build succeeds and `--npu` is unavailable (pass `-DXE_REQUIRE_NPU=ON` to fail if XRT is missing). Other CMake options: `-DXE_OPENMP_LLVM=OFF` (MSVC OpenMP), `-DTRISKELOR_TESTS=OFF`, `-DXRT_ROOT=...`.
 
 ## NPU designs
 
-The compiled designs come with the model on Hugging Face. Build them only to change the kernels. You need [mlir-aie](https://github.com/Xilinx/mlir-aie) for Windows; set `MLIR_AIE_DIR` to its checkout and run inside its environment:
+The compiled designs come with the model on Hugging Face. Build them only to change the kernels. Windows XRT SDK 2.21.75 ships `pyxrt` bindings for **CPython 3.13**, so rebuilding NPU kernels requires Python 3.13 and [mlir-aie](https://github.com/Xilinx/mlir-aie) (tested at commit `a08e3aba76a1232724acee81e4436e57110f695f`, `mlir-aie==1.4.6.dev116+g0b57a9b`, `llvm-aie==22.0.0.2026120415+f09f544d`).
+
+Install the pinned NPU kernel toolchain and rebuild all 8 designs (`build\npu\` by default):
 
 ```powershell
-$env:MLIR_AIE_DIR = "C:\path\to\mlir-aie"
+.\scripts\setup.ps1 -NpuToolchain
+.\scripts\build_npu.cmd
 ```
 
-`scripts\npu_env.cmd` runs a Python command in the Visual Studio and IRON environments. From `src\kernels_npu`:
+If you use an existing `mlir-aie` checkout, set `$env:MLIR_AIE_DIR = "C:\path\to\mlir-aie"` instead (`scripts\npu_env.cmd` auto-detects `third_party\mlir-aie` when `MLIR_AIE_DIR` is unset). From `src\kernels_npu`:
 
 | design | script | arguments | used for |
 |---|---|---|---|
@@ -46,6 +67,8 @@ A missing design is not an error: that part runs on the CPU.
 `experts_pin.i32` in the design directory lists the experts to keep resident (int32 values `layer * 256 + expert`, most used first).
 
 ## Tests
+
+Install the core Python dependencies (`.\scripts\setup.ps1` or `pip install -r requirements.txt`) for the PyTorch-free reference model, golden generators, and server checks, or `-Dev` (`pip install -r requirements-dev.txt`) for Hugging Face PyTorch/Transformers parity tests (`test_ref_model.py` HF comparison, `template_check.py`, `tools/vision_hf_check.py`).
 
 C++ unit tests compare the layers with golden data produced by the reference model (`tools/ref_model.py`, needs PyTorch-free NumPy only):
 
