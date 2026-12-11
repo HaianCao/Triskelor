@@ -12,6 +12,7 @@ Python's re, with the detector's schema typing re-implemented.
   python tests/python/template_check.py
 """
 
+import argparse
 import copy
 import json
 import os
@@ -25,9 +26,9 @@ import regex
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from tiktoken_ref import TiktokenRef  # noqa: E402
 
-META = "models/Qwen4-35B-A3B.meta"
+META = "models/Qwen4-35B-A3B"
 EXE = os.path.join(os.path.dirname(__file__), "..", "..", "build", "template_test.exe")
-TOKJSON = os.path.join(META, "tokenizer-compat", "tokenizer.json")
+DEFAULT_TOK = "models/triskelor/qwen4-35b-a3b/tokenizer.json"
 SPECIAL = {"<|endoftext|>": 248044, "<|im_start|>": 248045, "<|im_end|>": 248046, "<think>": 248068,
            "</think>": 248069, "<tool_call>": None, "</tool_call>": None, "<|vision_start|>": 248053,
            "<|vision_end|>": 248054, "<|image_pad|>": 248056, "<|video_pad|>": 248057}
@@ -365,16 +366,22 @@ def ref_call(inner, tools):
 
 
 def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--checkpoint", default=META)
+    ap.add_argument("--tok", default="")
+    ap.add_argument("--exe", default=EXE)
+    o = ap.parse_args()
+    tok_json = o.tok or (DEFAULT_TOK if os.path.exists(DEFAULT_TOK) else os.path.join(o.checkpoint, "tokenizer-compat", "tokenizer.json"))
     from transformers import AutoTokenizer
-    hf = AutoTokenizer.from_pretrained(os.path.join(META, "tokenizer-compat"))
-    tok = TiktokenRef(os.path.join(META, "tiktoken.model"))
+    hf = AutoTokenizer.from_pretrained(os.path.join(o.checkpoint, "tokenizer-compat"))
+    tok = TiktokenRef(os.path.join(o.checkpoint, "tiktoken.model"))
     for s in SPECIAL:
         assert SPECIAL[s] in (None, hf.convert_tokens_to_ids(s)), s
         SPECIAL[s] = hf.convert_tokens_to_ids(s)
     cases = CASES + ERR_CASES + [CALLS]
     with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False, encoding="utf-8") as f:
         json.dump(cases, f, ensure_ascii=False)
-    out = subprocess.run([EXE, TOKJSON, f.name], capture_output=True, text=True, encoding="utf-8", check=True).stdout.splitlines()
+    out = subprocess.run([o.exe, tok_json, f.name], capture_output=True, text=True, encoding="utf-8", check=True).stdout.splitlines()
     os.unlink(f.name)
     bad = 0
     for i, c in enumerate(CASES):

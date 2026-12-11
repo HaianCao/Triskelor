@@ -10,6 +10,7 @@ control tokens only in scaffolding; assistant turns as <think>strip(reasoning)</
 <|im_end|>\n; generation prompt <|im_start|>assistant\n<think>, plus </think> for effort off.
 """
 
+import argparse
 import os
 import sys
 
@@ -23,8 +24,12 @@ SPECIAL = {"<|endoftext|>": 248044, "<|im_start|>": 248045, "<|im_end|>": 248046
 
 
 def main():
-    tok = TiktokenRef("models/Qwen4-35B-A3B.meta/tiktoken.model")
-    lines = open(sys.argv[1], encoding="ascii").read().split("\n")
+    ap = argparse.ArgumentParser()
+    ap.add_argument("dump")
+    ap.add_argument("--tiktoken", default="models/Qwen4-35B-A3B/tiktoken.model")
+    o = ap.parse_args()
+    tok = TiktokenRef(o.tiktoken)
+    lines = open(o.dump, encoding="ascii").read().split("\n")
     got = [int(x) for x in lines[0][4:].split(",") if x]
     msgs = []
     for ln in lines[1:]:

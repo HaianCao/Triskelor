@@ -228,7 +228,7 @@ def _argparser():
     p = argparse.ArgumentParser(prog="expert_pf2")
     add_compile_args(p, with_elf=True)
     p.add_argument("--cols", type=int, default=1)
-    p.add_argument("--myllm", default="models/Qwen4-35B-A3B.myllm")
+    p.add_argument("--myllm", default="models/triskelor/qwen4-35b-a3b")
     p.add_argument("--layer", type=int, default=0)
     p.add_argument("--n", type=int, default=TM, help="tokens per expert (rest zero)")
     p.add_argument("--y16", type=int, default=1, help="y in bf16 (else f32)")

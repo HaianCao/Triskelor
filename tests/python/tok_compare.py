@@ -52,9 +52,9 @@ def corpus():
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--tok", default="models/Qwen4-35B-A3B.meta/tokenizer-compat/tokenizer.json")
+    ap.add_argument("--tok", default="models/triskelor/qwen4-35b-a3b/tokenizer.json")
     ap.add_argument("--exe", default=os.path.join(ROOT, "build", "tok_test.exe"))
-    ap.add_argument("--tiktoken", default="models/Qwen4-35B-A3B.meta/tiktoken.model",
+    ap.add_argument("--tiktoken", default="models/Qwen4-35B-A3B/tiktoken.model",
                     help="the model's own tokenizer file (tiktoken BPE ranks); also compared")
     o = ap.parse_args()
     texts = corpus()
@@ -67,6 +67,8 @@ def main():
         open(inp, "wb").write("\0".join(texts).encode("utf-8"))
         r = subprocess.run([o.exe, o.tok, inp, out], capture_output=True, text=True)
         print(r.stdout.strip(), r.stderr.strip())
+        if r.returncode != 0:
+            return 1
         got = [[int(x) for x in line.split(",") if x] for line in open(out).read().split("\n")[: len(texts)]]
     bad = 0
     ntok = 0
@@ -80,6 +82,7 @@ def main():
                 print(f"MISMATCH {t[:60]!r}: at {k}: ref {ref[k:k + 6]} {[tk.id_to_token(i) for i in ref[k:k + 6]]}"
                       f" got {g[k:k + 6]} {[tk.id_to_token(i) for i in g[k:k + 6]]}")
     print(f"tokenizers: {len(texts) - bad}/{len(texts)} texts identical ({ntok} tokens)")
+    total_bad = bad
     if tt is not None:
         bad = 0
         for t, g in zip(texts, got):
@@ -90,7 +93,10 @@ def main():
                     k = next((i for i in range(min(len(ref), len(g))) if ref[i] != g[i]), min(len(ref), len(g)))
                     print(f"TIKTOKEN MISMATCH {t[:60]!r}: at {k}: ref {ref[k:k + 6]} got {g[k:k + 6]}")
         print(f"tiktoken.model: {len(texts) - bad}/{len(texts)} texts identical")
+        total_bad += bad
+    return 1 if total_bad else 0
 
 
 if __name__ == "__main__":
-    main()
+    import sys
+    sys.exit(main())

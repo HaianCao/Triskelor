@@ -21,7 +21,7 @@ sys.path.insert(0, os.path.join(HERE, "..", "..", "tools"))
 import q4nx  # noqa: E402
 import ref_model as R  # noqa: E402
 
-DEFAULT_CONFIG = "models/Qwen4-35B-A3B.meta/config.json"
+DEFAULT_CONFIG = "models/triskelor/qwen4-35b-a3b/config.json"
 
 
 def main():

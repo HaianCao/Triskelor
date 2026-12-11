@@ -299,7 +299,7 @@ def _argparser():
     p.add_argument("--ntot", type=int, default=1024)
     p.add_argument("--tt", type=int, default=128)
     p.add_argument("--nt", type=int, default=4)
-    p.add_argument("--myllm", default="models/Qwen4-35B-A3B.myllm")
+    p.add_argument("--myllm", default="models/triskelor/qwen4-35b-a3b")
     p.add_argument("--tensor", default="model.language_model.layers.0.linear_attn.in_proj_qkv.weight")
     p.add_argument("--mode", type=int, default=0, help="0 dense, 1 hc down, 2 hc up")
     p.add_argument("--unified", type=int, default=1, help="one xclbin for all modes (mode a runtime parameter)")

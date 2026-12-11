@@ -233,7 +233,7 @@ def _argparser():
     p = argparse.ArgumentParser(prog="expert_ffn")
     add_compile_args(p, with_elf=True)
     p.add_argument("--cols", type=int, default=1)
-    p.add_argument("--myllm", default="models/Qwen4-35B-A3B.myllm")
+    p.add_argument("--myllm", default="models/triskelor/qwen4-35b-a3b")
     p.add_argument("--layer", type=int, default=0)
     p.add_argument("--bench", type=int, default=0, help="timed iterations after the check")
     p.add_argument("--x", default="", help=".npy with a real expert input (float32 [2048])")
