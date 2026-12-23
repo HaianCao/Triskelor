@@ -64,7 +64,9 @@ cd Triskelor
 .\scripts\setup.ps1 -Build -DownloadModel
 ```
 
-This checks the AMD NPU driver and Visual Studio toolchain, downloads XRT Windows SDK 2.21.75 (SHA-256 verified) into `third_party\XRT` if not already at `C:\Xilinx\XRT`, creates `.venv` from [requirements.txt](requirements.txt), builds `build\triskelor.exe`, and downloads the weights and compiled NPU designs from [Hugging Face](https://huggingface.co/HaianCao/Triskelor-Qwen4-35B-A3B) into `models\triskelor`.
+This checks the AMD NPU driver and Visual Studio toolchain, downloads XRT Windows SDK 2.21.75 (SHA-256 verified) into `third_party\XRT` if not already at `C:\Xilinx\XRT`, creates `.venv` from [requirements.lock](requirements.lock) (exact versions and hashes, CPython 3.13), builds `build\triskelor.exe`, and downloads the weights and compiled NPU designs from [Hugging Face](https://huggingface.co/HaianCao/Triskelor-Qwen4-35B-A3B) into `models\triskelor`, at the revision this release was tested with.
+
+**Reproducibility:** the XRT SDK is verified by SHA-256, Python packages are installed with `--require-hashes` from `requirements.lock`, the weights are fetched at a pinned Hub commit, and CI rebuilds and tests every push on a clean Windows runner. What stays outside the script: the NPU driver, and Visual Studio (the script tells you what is missing). Output on the NPU is not bit-reproducible by design; the CPU path is (see [Performance](docs/performance.md)).
 
 <details>
 <summary>Or run each step manually</summary>
@@ -74,7 +76,7 @@ git clone https://github.com/HaianCao/Triskelor.git
 cd Triskelor
 .\scripts\setup.ps1
 .\scripts\build.cmd --target triskelor
-.\.venv\Scripts\hf download HaianCao/Triskelor-Qwen4-35B-A3B --local-dir models\triskelor
+.\.venv\Scripts\hf download HaianCao/Triskelor-Qwen4-35B-A3B --revision 32137380e03bbfd0e7831ba2d264c11fa5a4cbd1 --local-dir models\triskelor
 ```
 
 </details>

@@ -4,7 +4,7 @@
 
 Requirements: Visual Studio 2022 or 2026 (or Build Tools, with Desktop development with C++, C++ CMake tools, LLVM/OpenMP runtime, and Windows 10/11 SDK for `dxc.exe`), Python ≥ 3.10, and [XRT Windows SDK 2.21.75](https://github.com/Xilinx/XRT/releases/tag/2.21.75). Only Release builds work: the XRT DLL shipped with the driver needs the release C++ runtime.
 
-Run the setup script once to verify tools, download XRT SDK into `third_party\XRT` (reusing `C:\Xilinx\XRT` if already installed), create `.venv` from `requirements.txt`, and build:
+Run the setup script once to verify tools, download XRT SDK into `third_party\XRT` (reusing `C:\Xilinx\XRT` if already installed), create `.venv` from `requirements.lock` (exact versions with hashes, for CPython 3.13), and build:
 
 ```powershell
 .\scripts\setup.ps1 -Build
@@ -16,7 +16,9 @@ Useful `setup.ps1` flags:
 |---|---|
 | `-Build` | build `triskelor.exe` (or all targets when combined with `-Dev`) |
 | `-DownloadModel` | download `HaianCao/Triskelor-Qwen4-35B-A3B` into `-ModelDir` (default `models\triskelor`) |
-| `-Dev` | install `requirements-dev.txt` (adds PyTorch, Transformers, PyAV, pytest) |
+| `-Dev` | also install `requirements-dev.txt` (adds PyTorch, Transformers, PyAV, pytest; version ranges, not locked) |
+| `-Unlocked` | use the version ranges of `requirements.txt` instead of `requirements.lock` (automatic on a Python other than 3.13) |
+| `-ModelRevision <commit>` | Hugging Face commit to download (default: the tested one pinned in `setup.ps1`) |
 | `-NpuToolchain` | clone and configure pinned `mlir-aie` (requires CPython 3.13) |
 | `-XrtRoot <path>` | use or install XRT SDK at a custom path |
 
@@ -68,7 +70,7 @@ A missing design is not an error: that part runs on the CPU.
 
 ## Tests
 
-Install the core Python dependencies (`.\scripts\setup.ps1` or `pip install -r requirements.txt`) for the PyTorch-free reference model, golden generators, and server checks, or `-Dev` (`pip install -r requirements-dev.txt`) for Hugging Face PyTorch/Transformers parity tests (`test_ref_model.py` HF comparison, `template_check.py`, `tools/vision_hf_check.py`).
+Install the core Python dependencies (`.\scripts\setup.ps1`, or `pip install --require-hashes -r requirements.lock`) for the PyTorch-free reference model, golden generators, and server checks, or `-Dev` (`pip install -r requirements-dev.txt`) for Hugging Face PyTorch/Transformers parity tests (`test_ref_model.py` HF comparison, `template_check.py`, `tools/vision_hf_check.py`).
 
 C++ unit tests compare the layers with golden data produced by the reference model (`tools/ref_model.py`, needs PyTorch-free NumPy only):
 

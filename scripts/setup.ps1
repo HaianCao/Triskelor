@@ -5,7 +5,8 @@ Reproducible Windows 11 environment setup for Triskelor.
 .DESCRIPTION
 Verifies the AMD NPU driver, Visual Studio C++ toolchain (MSVC, CMake, Ninja, Windows SDK dxc.exe,
 LLVM OpenMP runtime), installs XRT Windows SDK 2.21.75 into third_party\XRT if not already present,
-creates a local Python .venv from requirements.txt / requirements-dev.txt, and optionally sets up
+creates a local Python .venv from requirements.lock (exact versions with hashes; CPython 3.13) or,
+with -Unlocked or another Python, from requirements.txt, and optionally sets up
 the mlir-aie NPU kernel toolchain, builds triskelor.exe, and downloads weights from Hugging Face.
 #>
 [CmdletBinding()]
@@ -13,6 +14,8 @@ param(
     [switch]$Build,
     [switch]$DownloadModel,
     [string]$ModelDir = "models\triskelor",
+    [string]$ModelRevision = "",  # Hugging Face commit to download; default: the one this release was tested with
+    [switch]$Unlocked,  # use the version ranges of requirements.txt instead of requirements.lock
     [switch]$Dev,
     [switch]$NpuToolchain,
     [switch]$SkipXrt,
@@ -26,6 +29,9 @@ $ErrorActionPreference = "Stop"
 $RepoRoot = (Resolve-Path (Join-Path $PSScriptRoot "..")).Path
 $XrtUrl = "https://github.com/Xilinx/XRT/releases/download/2.21.75/xrt_windows_sdk.zip"
 $XrtSha256 = "CCC244C2C423588972ADE76142CDC01049477AAA39A35BE97E782B97EB7C5295"
+# Weights and compiled NPU designs this version of the engine was tested with (commit of the Hub repo)
+$ModelRepo = "HaianCao/Triskelor-Qwen4-35B-A3B"
+$DefaultModelRevision = "32137380e03bbfd0e7831ba2d264c11fa5a4cbd1"
 
 function Write-Step([string]$Msg) {
     Write-Host ""
@@ -251,10 +257,25 @@ if (-not $SkipPython) {
     & $venvPython -m pip install --upgrade pip
     if ($LASTEXITCODE -ne 0) { throw "pip upgrade failed" }
 
-    $reqFile = if ($Dev) { Join-Path $RepoRoot "requirements-dev.txt" } else { Join-Path $RepoRoot "requirements.txt" }
-    & $venvPython -m pip install -r $reqFile
-    if ($LASTEXITCODE -ne 0) { throw "pip install -r $reqFile failed" }
-    Write-Ok "Installed Python dependencies from $(Split-Path -Leaf $reqFile)"
+    # requirements.lock pins every package to an exact version and hash; it was resolved with
+    # CPython 3.13, the interpreter the CI uses. Other interpreters (or -Unlocked) use the ranges.
+    $lockFile = Join-Path $RepoRoot "requirements.lock"
+    $useLock = (-not $Unlocked) -and (Test-Path $lockFile) -and $pyInfo.Version.StartsWith("3.13.")
+    if ($useLock) {
+        & $venvPython -m pip install --require-hashes -r $lockFile
+        if ($LASTEXITCODE -ne 0) { throw "pip install -r requirements.lock failed" }
+        Write-Ok "Installed pinned Python dependencies from requirements.lock"
+    } else {
+        $why = if ($Unlocked) { "-Unlocked" } else { "Python $($pyInfo.Version) is not 3.13" }
+        Write-WarnMsg "Not using requirements.lock ($why): versions follow the ranges of requirements.txt."
+    }
+    # -Dev adds PyTorch and Transformers on top (version ranges; the pinned packages stay as they are)
+    $reqFile = if ($Dev) { Join-Path $RepoRoot "requirements-dev.txt" } elseif (-not $useLock) { Join-Path $RepoRoot "requirements.txt" } else { $null }
+    if ($reqFile) {
+        & $venvPython -m pip install -r $reqFile
+        if ($LASTEXITCODE -ne 0) { throw "pip install -r $reqFile failed" }
+        Write-Ok "Installed Python dependencies from $(Split-Path -Leaf $reqFile)"
+    }
 }
 
 # 5. Optional NPU kernel toolchain (mlir-aie / IRON)
@@ -289,13 +310,14 @@ if ($Build) {
 
 # 7. Optional Hugging Face model download
 if ($DownloadModel) {
-    Write-Step "Downloading HaianCao/Triskelor-Qwen4-35B-A3B (~33 GB)"
+    $revision = if ($ModelRevision) { $ModelRevision } else { $DefaultModelRevision }
+    Write-Step "Downloading $ModelRepo at revision $($revision.Substring(0, [Math]::Min(10, $revision.Length))) (~33 GB)"
     $resolvedModelDir = if ([System.IO.Path]::IsPathRooted($ModelDir)) { $ModelDir } else { Join-Path $RepoRoot $ModelDir }
     $hfExe = if (Test-Path $venvHf) { $venvHf } else {
         $cmd = Get-Command hf -ErrorAction SilentlyContinue
         if ($cmd) { $cmd.Source } else { throw "hf CLI not found. Run setup.ps1 without -SkipPython first." }
     }
-    & $hfExe download HaianCao/Triskelor-Qwen4-35B-A3B --local-dir $resolvedModelDir
+    & $hfExe download $ModelRepo --revision $revision --local-dir $resolvedModelDir
     if ($LASTEXITCODE -ne 0) { throw "Model download failed with exit code $LASTEXITCODE" }
 
     $hdr = Join-Path $resolvedModelDir "qwen4-35b-a3b\header.json"
@@ -313,7 +335,7 @@ if (-not $Build) {
     Write-Host "    1. Build the engine:       .\scripts\build.cmd --target triskelor"
 }
 if (-not $DownloadModel) {
-    Write-Host "    2. Download model weights: .\.venv\Scripts\hf download HaianCao/Triskelor-Qwen4-35B-A3B --local-dir $modelRel"
+    Write-Host "    2. Download model weights: .\scripts\setup.ps1 -DownloadModel -SkipXrt -SkipPython"
 }
 Write-Host "    3. Enable NPU turbo mode:  xrt-smi configure --pmode turbo"
 Write-Host "    4. Start terminal chat:    .\build\triskelor.exe $modelRel\qwen4-35b-a3b --chat --npu $modelRel\npu --mtp"
